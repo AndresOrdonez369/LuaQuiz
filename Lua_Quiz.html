@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reto Lua · Aprende Lua respondiendo</title>
+<style>
+  :root{--verde:#007A33;--lima:#84BD00;--navy:#0C2340;--gris:#8a8f8a;
+    --rojo:#e21b3c;--azul:#1368ce;--oro:#d89e00;--verdek:#26890c;}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#fff;
+    background:linear-gradient(160deg,#0a3d22 0%,#06281a 55%,#04190f 100%);background-attachment:fixed}
+  #wrap{max-width:980px;margin:0 auto;padding:18px 18px 40px;min-height:100vh;display:flex;flex-direction:column}
+  /* barra superior */
+  .top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .brand{font-weight:800;font-size:20px}.brand span{color:var(--lima)}
+  .stat{margin-left:auto;display:flex;gap:10px;font-weight:700;font-size:14px}
+  .stat .chip{background:#0e3322;border:1px solid #1f5236;border-radius:20px;padding:5px 12px}
+  .stat .chip b{color:var(--lima)}
+  .bar{height:10px;background:#0e3322;border-radius:6px;overflow:hidden;margin-bottom:18px}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lima),#b6e84f);transition:width .35s}
+  /* tarjetas */
+  .card{background:#0c2a1b;border:1px solid #1d4b32;border-radius:18px;padding:22px 24px;box-shadow:0 18px 50px #0006}
+  .tema{display:inline-block;background:var(--verde);color:#fff;font-size:12px;font-weight:800;letter-spacing:1px;
+    text-transform:uppercase;border-radius:20px;padding:5px 12px;margin-bottom:12px}
+  .base{background:#0a1f15;border-left:4px solid var(--lima);border-radius:8px;padding:12px 15px;font-size:15px;line-height:1.55;color:#dcefe0;margin-bottom:16px}
+  .base b{color:#fff}.base code,.q code{background:#04130b;color:var(--lima);padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:14px}
+  .q{font-size:21px;font-weight:800;line-height:1.3;margin:4px 0 14px}
+  pre.code{background:var(--navy);border:1px solid #24364f;border-radius:12px;padding:16px 18px;margin:0 0 18px;
+    font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:16px;line-height:1.5;color:#e8ecf4;white-space:pre-wrap;overflow:auto}
+  pre.code .cm{color:#8893a8;font-style:italic}
+  /* opciones estilo kahoot */
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .opt{display:flex;align-items:center;gap:14px;border:none;border-radius:14px;padding:18px 18px;cursor:pointer;
+    font-size:18px;font-weight:700;color:#fff;text-align:left;transition:.12s;min-height:66px;font-family:inherit}
+  .opt:hover{filter:brightness(1.08);transform:translateY(-2px)}
+  .opt:disabled{cursor:default}
+  .opt .ic{font-size:22px;width:26px;text-align:center;flex:0 0 auto}
+  .opt .tx{font-family:Consolas,monospace}
+  .opt.c0{background:var(--rojo)}.opt.c1{background:var(--azul)}.opt.c2{background:var(--oro)}.opt.c3{background:var(--verdek)}
+  .opt.correct{background:#1fae4d!important;box-shadow:0 0 0 4px #1fae4d55}
+  .opt.wrong{background:#444!important;opacity:.55}
+  .opt.chosenWrong{background:#c0392b!important;box-shadow:0 0 0 4px #c0392b66}
+  .explica{margin-top:18px;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.5;display:none}
+  .explica.show{display:block}
+  .explica.ok{background:#0f3a20;border:1px solid #1fae4d}
+  .explica.no{background:#3a1812;border:1px solid #c0392b}
+  .explica .lbl{font-weight:800;display:block;margin-bottom:4px;font-size:16px}
+  .explica code{background:#04130b;color:var(--lima);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace}
+  .row{display:flex;margin-top:18px}
+  button.next{margin-left:auto;background:var(--lima);color:#10241a;font-weight:800;border:none;border-radius:11px;
+    padding:13px 26px;font-size:17px;cursor:pointer;display:none}
+  button.next.show{display:inline-block}
+  button.next:hover{filter:brightness(1.07)}
+  /* pantallas inicio/fin */
+  .screen{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
+  .screen .inner{max-width:620px}
+  .screen h1{font-size:40px;margin:0 0 8px}.screen h1 span{color:var(--lima)}
+  .screen p{font-size:17px;color:#d3e6d8;line-height:1.55}
+  .big{background:var(--lima);color:#10241a;border:none;border-radius:14px;padding:16px 34px;font-size:20px;font-weight:800;cursor:pointer;margin-top:18px}
+  .big:hover{filter:brightness(1.07)}
+  .pills{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:16px}
+  .pills span{background:#0e3322;border:1px solid #1f5236;border-radius:14px;padding:5px 11px;font-size:13px;color:#bfe7c8}
+  .hidden{display:none!important}
+  .scorebig{font-size:64px;font-weight:800;color:var(--lima);margin:6px 0}
+  @media(max-width:680px){.opts{grid-template-columns:1fr}.q{font-size:19px}.screen h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+
+  <!-- INICIO -->
+  <div class="screen" id="start">
+    <div class="inner">
+      <div class="tema" style="font-size:13px">CUN · Programación de Videojuegos</div>
+      <h1>Reto <span>Lua</span></h1>
+      <p>15 retos para aprender las <b>bases de Lua</b>. Cada uno te explica el concepto, te muestra un ejemplo y te da opciones. Eliges, y te explico por qué. ¡Sin escribir código!</p>
+      <div class="pills">
+        <span>variables</span><span>números & ".."</span><span>verdadero/falso</span><span>if / elseif</span>
+        <span>for & while</span><span>tablas & arreglos</span><span>funciones</span>
+      </div>
+      <button class="big" id="btnStart">Empezar ▶</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="hidden">
+    <div class="top">
+      <div class="brand">Reto <span>Lua</span></div>
+      <div class="stat">
+        <div class="chip">Pregunta <b id="qnum">1</b>/<span id="qtot">15</span></div>
+        <div class="chip">Aciertos <b id="score">0</b></div>
+        <div class="chip">Racha <b id="streak">0</b>🔥</div>
+      </div>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="card">
+      <span class="tema" id="qtema">tema</span>
+      <div class="base" id="qbase">base</div>
+      <div class="q" id="qtext">pregunta</div>
+      <pre class="code" id="qcode"></pre>
+      <div class="opts" id="opts"></div>
+      <div class="explica" id="explica"></div>
+      <div class="row"><button class="next" id="btnNext">Siguiente ▶</button></div>
+    </div>
+  </div>
+
+  <!-- FIN -->
+  <div class="screen hidden" id="end">
+    <div class="inner">
+      <h1>¡Terminaste! 🎉</h1>
+      <div class="scorebig" id="finalScore">0 / 15</div>
+      <p id="endMsg"></p>
+      <p style="font-size:14px;color:#9fb3a4">Siguiente paso: abre el proyecto <b>Coin Hunt</b> en Love2D y experimenta. ¡Ya conoces las bases!</p>
+      <button class="big" id="btnAgain">Jugar de nuevo ↺</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  { tema:'Variables', base:'En Lua creas una variable con <code>local</code>. Guarda un valor que puedes cambiar después.',
+    q:'¿Qué imprime este código?', code:'local vida = 100\nvida = vida + 50\nprint(vida)',
+    opts:['150','100','50','Error'], correcta:0,
+    explica:'<code>vida</code> empieza en 100 y le sumas 50, así que vale <b>150</b>.' },
+
+  { tema:'Texto · ".."', base:'Para unir texto se usa <code>..</code> (dos puntos). Primero se hace la multiplicación y luego se une.',
+    q:'¿Qué imprime?', code:'print("Pts: " .. 5 * 2)',
+    opts:['Pts: 10','Pts: 52','Pts: 7','Error'], correcta:0,
+    explica:'<code>5 * 2 = 10</code>, y <code>..</code> lo pega al texto → <b>Pts: 10</b>.' },
+
+  { tema:'Texto vs número', base:'El <code>+</code> es SOLO para números. Si intentas usarlo con texto, Lua se queja.',
+    q:'¿Qué pasa al ejecutar esto?', code:'print("Vida: " + 100)',
+    opts:['Da un error','Vida: 100','Vida100','100'], correcta:0,
+    explica:'El <code>+</code> intenta SUMAR y no puede sumar texto → <b>error</b>. Para unir, usa <code>".."</code>.' },
+
+  { tema:'Comparación', base:'Igual se escribe <code>==</code>. Pero "distinto" NO es <code>!=</code> como en otros lenguajes.',
+    q:'¿Cómo se escribe "distinto" en Lua?', code:'',
+    opts:['~=','!=','<>','=/='], correcta:0,
+    explica:'En Lua "distinto" es <code>~=</code>. Por ejemplo: <code>if vida ~= 0 then ...</code>.' },
+
+  { tema:'Verdadero / Falso', base:'¡OJO! En Lua SOLO <code>nil</code> y <code>false</code> son falsos. Todo lo demás (incluido el <code>0</code> y el texto vacío) es VERDADERO.',
+    q:'¿Qué imprime?', code:'if 0 then\n  print("sí")\nelse\n  print("no")\nend',
+    opts:['sí','no','Error','nada'], correcta:0,
+    explica:'Sorpresa: el <code>0</code> es VERDADERO en Lua, así que entra al <code>if</code> e imprime <b>sí</b>.' },
+
+  { tema:'if / elseif / else', base:'Con <code>if / elseif / else</code> eliges entre casos. Se revisan en orden y gana el PRIMERO verdadero.',
+    q:'Con vida = 20, ¿qué imprime?', code:'local vida = 20\nif vida <= 0 then\n  print("muerto")\nelseif vida < 30 then\n  print("peligro")\nelse\n  print("ok")\nend',
+    opts:['peligro','muerto','ok','Error'], correcta:0,
+    explica:'20 no es ≤ 0, pero sí es < 30 → entra al elseif e imprime <b>peligro</b>.' },
+
+  { tema:'Arreglos · índice 1', base:'Una tabla puede ser un arreglo (lista). En Lua el PRIMER elemento es el índice <code>1</code>, no el 0.',
+    q:'¿Qué imprime?', code:'local frutas = {"manzana", "banano", "cereza"}\nprint(frutas[1])',
+    opts:['manzana','banano','nil','Error'], correcta:0,
+    explica:'El índice 1 es el primero → <b>manzana</b>. (En muchos lenguajes sería [0], pero esto es Lua.)' },
+
+  { tema:'Arreglos · índice 0', base:'Como Lua empieza en 1, el índice <code>0</code> normalmente no existe en un arreglo.',
+    q:'¿Qué imprime?', code:'local frutas = {"manzana", "banano"}\nprint(frutas[0])',
+    opts:['nil','manzana','0','Error'], correcta:0,
+    explica:'No hay nada en el índice 0, así que devuelve <b>nil</b> (nada). El primero es <code>frutas[1]</code>.' },
+
+  { tema:'Longitud · #', base:'El operador <code>#</code> te da cuántos elementos tiene un arreglo.',
+    q:'¿Qué imprime?', code:'local enemigos = {10, 20, 30}\nprint(#enemigos)',
+    opts:['3','2','30','Error'], correcta:0,
+    explica:'El arreglo tiene 3 elementos → <code>#enemigos</code> es <b>3</b>.' },
+
+  { tema:'Bucle for', base:'El <code>for i = a, b</code> repite desde a hasta b e INCLUYE ambos extremos. Empieza en 1.',
+    q:'¿Cuántas veces se repite este bucle?', code:'for i = 1, 5 do\n  print(i)\nend',
+    opts:['5 veces','4 veces','6 veces','Infinito'], correcta:0,
+    explica:'De 1 a 5, incluyendo ambos: 1,2,3,4,5 → <b>5 veces</b>.' },
+
+  { tema:'Bucle for', base:'El <code>for</code> incluye los DOS extremos. Por eso en juegos casi siempre empezamos en 1.',
+    q:'¿Cuántas veces se repite?', code:'for i = 0, 5 do\n  print(i)\nend',
+    opts:['6 veces','5 veces','0 veces','Error'], correcta:0,
+    explica:'De 0 a 5 incluyendo ambos: 0,1,2,3,4,5 → <b>6 veces</b>. Por eso suele empezarse en 1.' },
+
+  { tema:'Bucle while', base:'<code>while</code> repite MIENTRAS la condición sea verdadera. Revisa la condición antes de cada vuelta.',
+    q:'¿Qué imprime al final?', code:'local n = 0\nwhile n < 3 do\n  n = n + 1\nend\nprint(n)',
+    opts:['3','2','0','Infinito'], correcta:0,
+    explica:'Sube de a 1 hasta que n llega a 3 (ya no es < 3) → imprime <b>3</b>.' },
+
+  { tema:'nil · valor por defecto', base:'Pedir una clave que no existe da <code>nil</code>. El truco <code>a or valor</code> usa <code>valor</code> cuando <code>a</code> es nil.',
+    q:'¿Qué imprime?', code:'local config = {}\nlocal vel = config.vel or 200\nprint(vel)',
+    opts:['200','nil','0','Error'], correcta:0,
+    explica:'<code>config.vel</code> es nil (no existe), así que <code>or</code> usa el valor por defecto <b>200</b>.' },
+
+  { tema:'Tablas · registros', base:'Una tabla también guarda "campos" con nombre. Accedes con punto: <code>jugador.vida</code>.',
+    q:'¿Qué imprime?', code:'local jugador = { nombre = "Ana", vida = 100 }\nprint(jugador.vida)',
+    opts:['100','Ana','nil','Error'], correcta:0,
+    explica:'<code>jugador.vida</code> lee el campo "vida" → <b>100</b>.' },
+
+  { tema:'Funciones', base:'Una función recibe datos y DEVUELVE un resultado con <code>return</code>.',
+    q:'¿Qué imprime?', code:'local function doble(n)\n  return n * 2\nend\nprint(doble(21))',
+    opts:['42','23','21','Error'], correcta:0,
+    explica:'<code>doble(21)</code> devuelve 21 × 2 = <b>42</b>.' },
+];
+
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const ICONS = ['▲','◆','●','■'];
+  let idx=0, score=0, streak=0, answered=false;
+
+  $('qtot').textContent = QUESTIONS.length;
+
+  function show(screen){
+    $('start').classList.toggle('hidden', screen!=='start');
+    $('quiz').classList.toggle('hidden', screen!=='quiz');
+    $('end').classList.toggle('hidden', screen!=='end');
+  }
+
+  function render(){
+    const q = QUESTIONS[idx];
+    answered=false;
+    $('qtema').textContent = q.tema;
+    $('qbase').innerHTML = '💡 <b>La base:</b> ' + q.base;
+    $('qtext').textContent = q.q;
+    // código (oculta el bloque si no hay)
+    if(q.code && q.code.trim().length){ $('qcode').textContent = q.code; $('qcode').style.display='block'; }
+    else { $('qcode').style.display='none'; }
+    // opciones
+    const cont = $('opts'); cont.innerHTML='';
+    q.opts.forEach((txt,i)=>{
+      const b=document.createElement('button');
+      b.className='opt c'+i;
+      b.dataset.i=i;
+      if(i===q.correcta) b.dataset.correct='1';
+      b.innerHTML='<span class="ic">'+ICONS[i]+'</span><span class="tx">'+escapeHtml(txt)+'</span>';
+      b.onclick=()=>answer(i,b);
+      cont.appendChild(b);
+    });
+    $('explica').className='explica';
+    $('explica').innerHTML='';
+    $('btnNext').classList.remove('show');
+    $('btnNext').textContent = (idx<QUESTIONS.length-1)?'Siguiente ▶':'Ver resultado 🎉';
+    $('qnum').textContent = idx+1;
+    $('score').textContent = score;
+    $('streak').textContent = streak;
+    $('prog').style.width = (idx/QUESTIONS.length*100)+'%';
+  }
+
+  function answer(i, btn){
+    if(answered) return;
+    answered=true;
+    const q = QUESTIONS[idx];
+    const opts = [...document.querySelectorAll('.opt')];
+    opts.forEach((b,j)=>{
+      b.disabled=true;
+      if(j===q.correcta) b.classList.add('correct');
+      else b.classList.add('wrong');
+    });
+    const ok = (i===q.correcta);
+    if(ok){ score++; streak++; }
+    else { streak=0; btn.classList.remove('wrong'); btn.classList.add('chosenWrong'); }
+    $('score').textContent=score;
+    $('streak').textContent=streak;
+    const ex=$('explica');
+    ex.className='explica show '+(ok?'ok':'no');
+    ex.innerHTML='<span class="lbl">'+(ok?'✓ ¡Correcto!':'✗ La respuesta correcta es: '+escapeHtml(q.opts[q.correcta]))+'</span>'+q.explica;
+    $('btnNext').classList.add('show');
+    $('prog').style.width = ((idx+1)/QUESTIONS.length*100)+'%';
+  }
+
+  function next(){
+    if(idx<QUESTIONS.length-1){ idx++; render(); }
+    else end();
+  }
+  function end(){
+    show('end');
+    const total=QUESTIONS.length, pct=Math.round(score/total*100);
+    $('finalScore').textContent = score+' / '+total;
+    let msg;
+    if(pct>=80) msg='¡Excelente! Dominas las bases de Lua. 🌟';
+    else if(pct>=50) msg='¡Bien! Repasa los retos que fallaste y vuelve a intentarlo.';
+    else msg='Buen comienzo. Vuelve a jugar para afianzar los conceptos. ¡Tú puedes!';
+    $('endMsg').textContent = msg + '  ('+pct+'% de aciertos)';
+  }
+  function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // teclado 1-4
+  document.addEventListener('keydown',e=>{
+    if($('quiz').classList.contains('hidden')) return;
+    if(!answered && e.key>='1' && e.key<='4'){ const b=document.querySelector('.opt[data-i="'+(e.key-1)+'"]'); if(b) b.click(); }
+    else if(answered && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); next(); }
+  });
+
+  $('btnStart').onclick=()=>{ show('quiz'); idx=0; score=0; streak=0; render(); };
+  $('btnNext').onclick=next;
+  $('btnAgain').onclick=()=>{ show('start'); };
+
+  show('start');
+  window.__ready=true; window.__total=QUESTIONS.length;
+})();
+</script>
+</body>
+</html>
